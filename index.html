@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>نظام إدارة شؤون الطلاب | شبوة • عدن • لحج • أبين • الضالع</title>
+
+  <!-- Google Fonts: Tajawal & Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Tajawal', 'Cairo', 'system-ui', 'sans-serif'],
+            display: ['Cairo', 'Tajawal', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#157347',
+              700: '#0F5132',
+              800: '#0b3d25',
+              900: '#072a19',
+            },
+            gold: {
+              50: '#fdfaf2',
+              100: '#f9f0d8',
+              400: '#dbb354',
+              500: '#C89B3C',
+              600: '#a67e28',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Tajawal', 'Cairo', sans-serif;
+      background-color: #f4f6f9;
+      color: #0f172a;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .dark body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+
+    /* Sidebar Active Link */
+    .sidebar-link.active {
+      background: linear-gradient(90deg, rgba(200, 155, 60, 0.22) 0%, rgba(200, 155, 60, 0.04) 100%);
+      border-right: 4px solid #C89B3C;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Mobile Bottom Nav Active */
+    .mobile-nav-btn.active {
+      color: #0F5132;
+      font-weight: 800;
+    }
+    .dark .mobile-nav-btn.active {
+      color: #dbb354;
+    }
+    .mobile-nav-btn.active .nav-indicator {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    /* Smooth Card Entrance */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.25s ease-out forwards;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 11.5px !important;
+      }
+      th, td {
+        border: 1px solid #334155 !important;
+        padding: 6px 8px !important;
+        text-align: right !important;
+      }
+      th {
+        background-color: #e2e8f0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-700 selection:text-white">
+
+  <!-- Hidden Print Container -->
+  <div id="print-area" class="hidden p-6 bg-white text-slate-900"></div>
+
+  <!-- Main Responsive App Shell -->
+  <div class="no-print flex min-h-screen w-full overflow-x-hidden">
+
+    <!-- Desktop Persistent Right Sidebar -->
+    <aside class="hidden lg:flex sticky top-0 right-0 h-screen w-72 bg-gradient-to-b from-brand-900 via-brand-800 to-brand-900 text-slate-100 flex-col shadow-2xl shrink-0 z-40">
+      <!-- Brand Logo -->
+      <div class="p-6 border-b border-white/10 flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gold-500/20 border border-gold-400/40 flex items-center justify-center text-gold-400 shadow-inner shrink-0">
+          <i data-lucide="shield-check" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold font-display tracking-tight text-white leading-tight">شؤون الطلاب</h1>
+          <p class="text-[11px] text-emerald-200/90 font-medium mt-0.5">المنظومة الإدارية الموحدة</p>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="flex-1 py-5 px-3 space-y-1.5 overflow-y-auto">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="sidebar-link active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-200 hover:bg-white/10 transition-all">
+          <i data-lucide="layout-dashboard" class="w-5 h-5 text-gold-400"></i>
+          <span>لوحة القيادة والمؤشرات</span>
+        </button>
+
+        <button onclick="switchTab('students')" data-tab="students" class="sidebar-link w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm text-slate-200 hover:bg-white/10 transition-all">
+          <div class="flex items-center gap-3">
+            <i data-lucide="users" class="w-5 h-5 text-gold-400"></i>
+            <span>سجل الطلاب والأسر</span>
+          </div>
+          <span id="sidebar-student-count" class="text-xs px-2.5 py-0.5 rounded-full bg-white/15 text-white font-bold">0</span>
+        </button>
+
+        <button onclick="switchTab('guard')" data-tab="guard" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-200 hover:bg-white/10 transition-all">
+          <i data-lucide="shield-alert" class="w-5 h-5 text-gold-400"></i>
+          <span>جدول الحراسة (3+3)</span>
+        </button>
+
+        <button onclick="switchTab('allowance')" data-tab="allowance" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-200 hover:bg-white/10 transition-all">
+          <i data-lucide="package-check" class="w-5 h-5 text-gold-400"></i>
+          <span>الصرفة الشهرية والمخزون</span>
+        </button>
+
+        <button onclick="switchTab('reports')" data-tab="reports" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-200 hover:bg-white/10 transition-all">
+          <i data-lucide="file-spreadsheet" class="w-5 h-5 text-gold-400"></i>
+          <span>التقارير والنسخ الاحتياطي</span>
+        </button>
+
+        <button onclick="switchTab('settings')" data-tab="settings" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-200 hover:bg-white/10 transition-all">
+          <i data-lucide="settings" class="w-5 h-5 text-gold-400"></i>
+          <span>الإعدادات واللوائح</span>
+        </button>
+      </nav>
+
+      <!-- Governorate Scope Card -->
+      <div class="p-4 m-3.5 rounded-2xl bg-white/5 border border-white/10">
+        <p class="text-[11px] text-gold-400 font-bold mb-1.5 flex items-center gap-1.5">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+          نطاق المسؤولية (5 محافظات)
+        </p>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          شبوة • عدن • لحج • أبين • الضالع
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0 pb-24 lg:pb-6">
+
+      <!-- Sticky Top Header -->
+      <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="lg:hidden w-9 h-9 rounded-xl bg-brand-700 text-gold-400 flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 id="header-title" class="text-base sm:text-xl font-extrabold font-display text-slate-800 dark:text-white truncate">لوحة القيادة والمؤشرات</h2>
+            <p id="header-date" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate"></p>
+          </div>
+        </div>
+
+        <!-- Header Actions -->
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <!-- Dark/Light Mode Toggle -->
+          <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-gold-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" title="تبديل الوضع الليلي / النهاري">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          </button>
+
+          <!-- Add Student CTA -->
+          <button onclick="openStudentModal()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-95">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">إضافة طالب</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic View Container -->
+      <main id="app-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto animate-fade-up">
+        <!-- Rendered dynamically -->
+      </main>
+
+    </div>
+
+    <!-- Mobile Fixed Bottom Navigation Bar (5 Tabs) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      <div class="grid grid-cols-5 h-16">
+        <button onclick="switchTab('dashboard')" data-mobile-tab="dashboard" class="mobile-nav-btn active relative flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 transition-colors">
+          <span class="nav-indicator absolute top-0 w-8 h-1 rounded-b-full bg-brand-700 dark:bg-gold-400 opacity-0 transition-all"></span>
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span class="text-[10px]">الرئيسية</span>
+        </button>
+
+        <button onclick="switchTab('students')" data-mobile-tab="students" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 transition-colors">
+          <span class="nav-indicator absolute top-0 w-8 h-1 rounded-b-full bg-brand-700 dark:bg-gold-400 opacity-0 transition-all"></span>
+          <i data-lucide="users" class="w-5 h-5"></i>
+          <span class="text-[10px]">الطلاب</span>
+        </button>
+
+        <button onclick="switchTab('guard')" data-mobile-tab="guard" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 transition-colors">
+          <span class="nav-indicator absolute top-0 w-8 h-1 rounded-b-full bg-brand-700 dark:bg-gold-400 opacity-0 transition-all"></span>
+          <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          <span class="text-[10px]">الحراسة</span>
+        </button>
+
+        <button onclick="switchTab('allowance')" data-mobile-tab="allowance" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 transition-colors">
+          <span class="nav-indicator absolute top-0 w-8 h-1 rounded-b-full bg-brand-700 dark:bg-gold-400 opacity-0 transition-all"></span>
+          <i data-lucide="package-check" class="w-5 h-5"></i>
+          <span class="text-[10px]">الصرفة</span>
+        </button>
+
+        <button onclick="switchTab('reports')" data-mobile-tab="reports" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 transition-colors">
+          <span class="nav-indicator absolute top-0 w-8 h-1 rounded-b-full bg-brand-700 dark:bg-gold-400 opacity-0 transition-all"></span>
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          <span class="text-[10px]">التقارير</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODALS -->
+  <!-- ========================================================= -->
+
+  <!-- Add / Edit Student Modal -->
+  <div id="student-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg max-h-[92vh] overflow-y-auto">
+      <div class="px-6 py-4 bg-brand-800 text-white flex items-center justify-between sticky top-0 z-10">
+        <h3 id="student-modal-title" class="text-base font-extrabold flex items-center gap-2">
+          <i data-lucide="user-plus" class="w-5 h-5 text-gold-400"></i>
+          <span>إضافة طالب جديد</span>
+        </h3>
+        <button onclick="closeStudentModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="student-form" onsubmit="saveStudent(event)" class="p-6 space-y-4">
+        <input type="hidden" id="st-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">الاسم الرباعي للطالب <span class="text-red-500">*</span></label>
+          <input type="text" id="st-name" required placeholder="مثال: أحمد صالح علي العولقي" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none text-sm" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">المحافظة <span class="text-red-500">*</span></label>
+            <select id="st-gov" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-brand-600 outline-none text-sm">
+              <option value="شبوة">شبوة</option>
+              <option value="عدن">عدن</option>
+              <option value="لحج">لحج</option>
+              <option value="أبين">أبين</option>
+              <option value="الضالع">الضالع</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">عدد أفراد الأسرة <span class="text-red-500">*</span></label>
+            <input type="number" id="st-family" min="1" max="30" value="4" required oninput="updateFamilyPreview()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-brand-600 outline-none text-sm" />
+          </div>
+        </div>
+
+        <!-- Live Entitlement Preview -->
+        <div id="st-family-preview" class="p-3 rounded-xl bg-brand-50 dark:bg-brand-900/30 border border-brand-200 dark:border-brand-800 text-xs font-bold text-brand-800 dark:text-brand-200"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">نوع الحبوب المفضل</label>
+            <select id="st-grain" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-brand-600 outline-none text-sm">
+              <option value="دقيق أبيض">دقيق أبيض</option>
+              <option value="بر">بر</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">رقم الهاتف (اختياري)</label>
+            <input type="tel" id="st-phone" placeholder="77xxxxxxx" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-brand-600 outline-none text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">ملاحظات إضافية (اختياري)</label>
+          <input type="text" id="st-notes" placeholder="أي ملاحظات تخص الطالب أو الأسرة..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-brand-600 outline-none text-sm" />
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" id="st-exempt" class="w-4 h-4 accent-brand-700 rounded" />
+            <span class="text-sm font-bold text-slate-700 dark:text-slate-200">معفى من جدول الحراسة (عذر صحي أو مهمة إدارية)</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="closeStudentModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm font-bold hover:bg-slate-50 dark:hover:bg-slate-800">إلغاء</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow-sm">حفظ البيانات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Swap Guard Student Modal -->
+  <div id="swap-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 bg-brand-800 text-white flex items-center justify-between">
+        <h3 class="text-base font-bold flex items-center gap-2">
+          <i data-lucide="arrow-left-right" class="w-5 h-5 text-gold-400"></i>
+          <span>تبديل طالب الحراسة</span>
+        </h3>
+        <button onclick="closeSwapModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p id="swap-info" class="text-sm text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700"></p>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">اختر الطالب البديل:</label>
+          <select id="swap-select" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none text-sm"></select>
+        </div>
+        <div class="flex justify-end gap-3 pt-2">
+          <button onclick="closeSwapModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm font-bold">إلغاء</button>
+          <button onclick="confirmSwapStudent()" class="px-5 py-2 rounded-xl bg-brand-700 text-white text-sm font-bold">تأكيد التبديل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-sm overflow-hidden">
+      <div class="p-6 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 flex items-center justify-center">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-extrabold text-slate-800 dark:text-white">تأكيد الإجراء</h3>
+        <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-400"></p>
+        <div class="flex items-center justify-center gap-3 pt-3">
+          <button onclick="closeConfirmModal()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm font-bold">إلغاء</button>
+          <button id="confirm-ok-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold">نعم، متابعة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications Container -->
+  <div id="toast-container" class="no-print fixed bottom-20 lg:bottom-5 left-4 right-4 sm:right-auto sm:left-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'students_affairs_executive_v2';
+    const THEME_KEY = 'students_affairs_theme';
+    const GOVERNORATES = ['شبوة', 'عدن', 'لحج', 'أبين', 'الضالع'];
+
+    const DEFAULT_SETTINGS = {
+      largeFlour: 0.5,
+      largeRice: 10,
+      largeCash: 30000,
+      mediumFlour: 1 / 3,
+      mediumRice: 7,
+      mediumCash: 30000,
+      smallFlour: 0.25,
+      smallRice: 5,
+      smallCash: 30000,
+      extraMubdiRice: 5,
+      extraOilBottles: 1
+    };
+
+    // 15 Realistic Demo Students across the 5 Governorates
+    const DEMO_STUDENTS = [
+      { id: 'st-1', name: 'أحمد صالح علي العولقي', governorate: 'شبوة', familyCount: 8, grainType: 'بر', phone: '771234501', exemptGuard: false, notes: 'رئيس مجموعة شبوة' },
+      { id: 'st-2', name: 'سالم عوض محمد الخليفي', governorate: 'شبوة', familyCount: 5, grainType: 'دقيق أبيض', phone: '771234502', exemptGuard: false, notes: '' },
+      { id: 'st-3', name: 'محمد ناصر سعيد المصعبي', governorate: 'شبوة', familyCount: 3, grainType: 'بر', phone: '771234503', exemptGuard: false, notes: '' },
+      { id: 'st-4', name: 'عبدالله حسين أحمد النسي', governorate: 'شبوة', familyCount: 7, grainType: 'دقيق أبيض', phone: '771234504', exemptGuard: false, notes: '' },
+      { id: 'st-5', name: 'خالد سعيد عمر العدني', governorate: 'عدن', familyCount: 6, grainType: 'دقيق أبيض', phone: '771234505', exemptGuard: false, notes: '' },
+      { id: 'st-6', name: 'عمر عبدالله سالم البريكي', governorate: 'عدن', familyCount: 2, grainType: 'دقيق أبيض', phone: '771234506', exemptGuard: false, notes: '' },
+      { id: 'st-7', name: 'فهد نبيل قاسم المقطري', governorate: 'عدن', familyCount: 9, grainType: 'بر', phone: '771234507', exemptGuard: true, notes: 'معفى لعذر صحي' },
+      { id: 'st-8', name: 'ياسر علي محسن اليافعي', governorate: 'لحج', familyCount: 7, grainType: 'بر', phone: '771234508', exemptGuard: false, notes: '' },
+      { id: 'st-9', name: 'فضل محسن صالح الصبيحي', governorate: 'لحج', familyCount: 4, grainType: 'دقيق أبيض', phone: '771234509', exemptGuard: false, notes: '' },
+      { id: 'st-10', name: 'ماجد حسن عبده العبدلي', governorate: 'لحج', familyCount: 5, grainType: 'بر', phone: '771234510', exemptGuard: false, notes: '' },
+      { id: 'st-11', name: 'ناصر حسين علي الفضلي', governorate: 'أبين', familyCount: 6, grainType: 'دقيق أبيض', phone: '771234511', exemptGuard: false, notes: '' },
+      { id: 'st-12', name: 'صالح محمد عوض الكازمي', governorate: 'أبين', familyCount: 3, grainType: 'بر', phone: '771234512', exemptGuard: false, notes: '' },
+      { id: 'st-13', name: 'وليد سالم ناصر الحسني', governorate: 'أبين', familyCount: 8, grainType: 'بر', phone: '771234513', exemptGuard: false, notes: '' },
+      { id: 'st-14', name: 'علي قاسم مثنى الضالعي', governorate: 'الضالع', familyCount: 7, grainType: 'بر', phone: '771234514', exemptGuard: false, notes: '' },
+      { id: 'st-15', name: 'طارق مثنى صالح الجحافي', governorate: 'الضالع', familyCount: 4, grainType: 'دقيق أبيض', phone: '771234515', exemptGuard: true, notes: 'مهمة إدارية' }
+    ];
+
+    let state = {
+      students: [],
+      settings: { ...DEFAULT_SETTINGS },
+      guardSchedule: [],
+      deliveries: {}, // { 'YYYY-MM': { [studentId]: { delivered: bool, deliveredAt: string|null } } }
+      activeTab: 'dashboard',
+      selectedMonth: getCurrentMonthKey(),
+      filters: {
+        search: '',
+        gov: 'الكل',
+        size: 'الكل',
+        grain: 'الكل',
+        delivery: 'الكل',
+        guardStatus: 'الكل',
+        sortBy: 'name',
+        guardDays: 7,
+        guardStart: getTodayISO(),
+        guardGov: 'الكل'
+      }
+    };
+
+    let swapContext = null;
+    let confirmCallback = null;
+
+    // =========================================================
+    // UTILITIES
+    // =========================================================
+    function getTodayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function getCurrentMonthKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatArabicDate(isoDate) {
+      try {
+        const d = new Date(isoDate + 'T00:00:00');
+        return d.toLocaleDateString('ar-YE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      } catch {
+        return isoDate;
+      }
+    }
+
+    function formatMonthArabic(monthKey) {
+      const [y, m] = monthKey.split('-');
+      const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      return `${months[parseInt(m, 10) - 1] || m} ${y}`;
+    }
+
+    function formatNumber(n) {
+      return Number(n).toLocaleString('en-US');
+    }
+
+    function getFamilyCategory(count) {
+      const n = parseInt(count, 10) || 1;
+      if (n >= 7) {
+        return { key: 'large', label: 'أسرة كبيرة (7+)', short: 'كبيرة', flourLabel: 'نصف كيس', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800' };
+      }
+      if (n >= 5) {
+        return { key: 'medium', label: 'أسرة متوسطة (5-6)', short: 'متوسطة', flourLabel: 'ثلث كيس', badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border-sky-200 dark:border-sky-800' };
+      }
+      return { key: 'small', label: 'أسرة صغيرة (2-4)', short: 'صغيرة', flourLabel: 'ربع كيس', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' };
+    }
+
+    function getStudentEntitlement(st) {
+      const cat = getFamilyCategory(st.familyCount);
+      const s = state.settings;
+      let flourBags = s.smallFlour, riceKg = s.smallRice, cash = s.smallCash;
+      if (cat.key === 'large') {
+        flourBags = s.largeFlour; riceKg = s.largeRice; cash = s.largeCash;
+      } else if (cat.key === 'medium') {
+        flourBags = s.mediumFlour; riceKg = s.mediumRice; cash = s.mediumCash;
+      }
+      return {
+        category: cat,
+        flourBags,
+        flourLabel: cat.flourLabel,
+        grainType: st.grainType || 'دقيق أبيض',
+        riceKg,
+        cash,
+        mubdiRiceKg: s.extraMubdiRice,
+        oilBottles: s.extraOilBottles
+      };
+    }
+
+    function getDeliveryRecord(monthKey, studentId) {
+      if (!state.deliveries[monthKey]) state.deliveries[monthKey] = {};
+      if (!state.deliveries[monthKey][studentId]) {
+        state.deliveries[monthKey][studentId] = { delivered: false, deliveredAt: null };
+      }
+      return state.deliveries[monthKey][studentId];
+    }
+
+    function calculateTotals(list) {
+      let whiteFlour = 0, wheatFlour = 0, baseRice = 0, mubdiRice = 0, oilBottles = 0, totalCash = 0;
+      let largeCount = 0, mediumCount = 0, smallCount = 0, guardEligible = 0, deliveredCount = 0;
+
+      list.forEach(st => {
+        const ent = getStudentEntitlement(st);
+        if (ent.grainType === 'بر') wheatFlour += ent.flourBags;
+        else whiteFlour += ent.flourBags;
+
+        baseRice += ent.riceKg;
+        mubdiRice += ent.mubdiRiceKg;
+        oilBottles += ent.oilBottles;
+        totalCash += ent.cash;
+
+        if (ent.category.key === 'large') largeCount++;
+        else if (ent.category.key === 'medium') mediumCount++;
+        else smallCount++;
+
+        if (!st.exemptGuard) guardEligible++;
+        if (getDeliveryRecord(state.selectedMonth, st.id).delivered) deliveredCount++;
+      });
+
+      const totalFlour = whiteFlour + wheatFlour;
+      return {
+        count: list.length,
+        largeCount, mediumCount, smallCount,
+        guardEligible,
+        deliveredCount,
+        deliveryPct: list.length ? Math.round((deliveredCount / list.length) * 100) : 0,
+        whiteFlour,
+        wheatFlour,
+        totalFlour,
+        whiteFlourCeil: Math.ceil(whiteFlour - 0.0001),
+        wheatFlourCeil: Math.ceil(wheatFlour - 0.0001),
+        totalFlourCeil: Math.ceil(totalFlour - 0.0001),
+        baseRice,
+        mubdiRice,
+        totalRice: baseRice + mubdiRice,
+        oilBottles,
+        totalCash
+      };
+    }
+
+    // Multi-filter helper used by both Students and Allowance views
+    function getFilteredStudents() {
+      const f = state.filters;
+      const q = (f.search || '').trim();
+      let list = state.students.filter(st => {
+        const matchSearch = !q || st.name.includes(q) || (st.phone && st.phone.includes(q));
+        const matchGov = f.gov === 'الكل' || st.governorate === f.gov;
+        const matchSize = f.size === 'الكل' || getFamilyCategory(st.familyCount).key === f.size;
+        const matchGrain = f.grain === 'الكل' || (st.grainType || 'دقيق أبيض') === f.grain;
+        const isDel = getDeliveryRecord(state.selectedMonth, st.id).delivered;
+        const matchDel = f.delivery === 'الكل' || (f.delivery === 'delivered' ? isDel : !isDel);
+        const matchGuard = f.guardStatus === 'الكل' || (f.guardStatus === 'eligible' ? !st.exemptGuard : st.exemptGuard);
+        return matchSearch && matchGov && matchSize && matchGrain && matchDel && matchGuard;
+      });
+
+      list.sort((a, b) => {
+        if (f.sortBy === 'familyCount') return b.familyCount - a.familyCount;
+        if (f.sortBy === 'governorate') return a.governorate.localeCompare(b.governorate, 'ar');
+        if (f.sortBy === 'delivery') {
+          const da = getDeliveryRecord(state.selectedMonth, a.id).delivered ? 1 : 0;
+          const db = getDeliveryRecord(state.selectedMonth, b.id).delivered ? 1 : 0;
+          return da - db;
+        }
+        return a.name.localeCompare(b.name, 'ar');
+      });
+
+      return list;
+    }
+
+    // =========================================================
+    // THEME & STORAGE
+    // =========================================================
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark') document.documentElement.classList.add('dark');
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      lucide.createIcons();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.students = Array.isArray(parsed.students) ? parsed.students : [...DEMO_STUDENTS];
+          state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+          state.guardSchedule = Array.isArray(parsed.guardSchedule) ? parsed.guardSchedule : [];
+          state.deliveries = parsed.deliveries || {};
+        } else {
+          state.students = [...DEMO_STUDENTS];
+          // Pre-mark 6 demo students as delivered for live dashboard visual richness
+          const mk = state.selectedMonth;
+          state.deliveries[mk] = {};
+          ['st-1', 'st-2', 'st-5', 'st-8', 'st-11', 'st-14'].forEach(id => {
+            state.deliveries[mk][id] = { delivered: true, deliveredAt: new Date().toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit' }) };
+          });
+          generateGuardScheduleInternal(getTodayISO(), 7, 'الكل', false);
+          saveState();
+        }
+      } catch (e) {
+        console.error('Load error:', e);
+        state.students = [...DEMO_STUDENTS];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          students: state.students,
+          settings: state.settings,
+          guardSchedule: state.guardSchedule,
+          deliveries: state.deliveries
+        }));
+      } catch (e) {
+        console.error('Save error:', e);
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-600 text-white'
+        : type === 'info'
+          ? 'bg-brand-800 text-white'
+          : 'bg-emerald-700 text-white';
+      el.className = `${colors} pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all transform translate-y-2 opacity-0`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(el);
+      lucide.createIcons({ nodes: [el] });
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'تم النسخ للحافظة بنجاح');
+      } catch {
+        showToast('تعذر النسخ التلقائي', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================
+    // NAVIGATION
+    // =========================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.sidebar-link').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mobileTab === tab || (tab === 'settings' && btn.dataset.mobileTab === 'reports'));
+      });
+
+      const titles = {
+        dashboard: 'لوحة القيادة والمؤشرات',
+        students: 'سجل الطلاب والأسر',
+        guard: 'نظام الحراسة (3 نهار • 3 ليل)',
+        allowance: 'الصرفة الشهرية وحاسبة المخزون',
+        reports: 'التقارير والنسخ الاحتياطي',
+        settings: 'الإعدادات ولوائح الصرفة'
+      };
+      document.getElementById('header-title').textContent = titles[tab] || 'لوحة القيادة';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function render() {
+      const countBadge = document.getElementById('sidebar-student-count');
+      if (countBadge) countBadge.textContent = state.students.length;
+      document.getElementById('header-date').textContent = formatArabicDate(getTodayISO());
+
+      const app = document.getElementById('app-content');
+      if (state.activeTab === 'dashboard') app.innerHTML = renderDashboard();
+      else if (state.activeTab === 'students') app.innerHTML = renderStudents();
+      else if (state.activeTab === 'guard') app.innerHTML = renderGuard();
+      else if (state.activeTab === 'allowance') app.innerHTML = renderAllowance();
+      else if (state.activeTab === 'reports') app.innerHTML = renderReports();
+      else if (state.activeTab === 'settings') app.innerHTML = renderSettings();
+
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // SHARED MULTI-FILTER BAR COMPONENT
+    // =========================================================
+    function renderAdvancedFilterBar(filteredList) {
+      const f = state.filters;
+      const ft = calculateTotals(filteredList);
+
+      const govChips = ['الكل', ...GOVERNORATES].map(g => {
+        const cnt = g === 'الكل' ? state.students.length : state.students.filter(s => s.governorate === g).length;
+        const active = f.gov === g;
+        return `
+          <button onclick="updateFilter('gov', '${g}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${active ? 'bg-brand-700 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+            <span>${g}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-900 text-slate-500'}">${cnt}</span>
+          </button>
+        `;
+      }).join('');
+
+      const hasActiveFilters = f.search || f.gov !== 'الكل' || f.size !== 'الكل' || f.grain !== 'الكل' || f.delivery !== 'الكل' || f.guardStatus !== 'الكل';
+
+      return `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3.5">
+          <!-- Row 1: Governorate Chips -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            ${govChips}
+          </div>
+
+          <!-- Row 2: Search + Dropdowns -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+            <div class="relative sm:col-span-2 lg:col-span-2">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" value="${f.search}" oninput="updateFilter('search', this.value)" placeholder="بحث فوري بالاسم أو الهاتف..." class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium outline-none focus:border-brand-600" />
+            </div>
+
+            <select onchange="updateFilter('size', this.value)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold outline-none">
+              <option value="الكل" ${f.size === 'الكل' ? 'selected' : ''}>كل الأسر</option>
+              <option value="large" ${f.size === 'large' ? 'selected' : ''}>كبيرة (7+)</option>
+              <option value="medium" ${f.size === 'medium' ? 'selected' : ''}>متوسطة (5-6)</option>
+              <option value="small" ${f.size === 'small' ? 'selected' : ''}>صغيرة (2-4)</option>
+            </select>
+
+            <select onchange="updateFilter('grain', this.value)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold outline-none">
+              <option value="الكل" ${f.grain === 'الكل' ? 'selected' : ''}>كل الحبوب</option>
+              <option value="دقيق أبيض" ${f.grain === 'دقيق أبيض' ? 'selected' : ''}>دقيق أبيض</option>
+              <option value="بر" ${f.grain === 'بر' ? 'selected' : ''}>بر</option>
+            </select>
+
+            <select onchange="updateFilter('delivery', this.value)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold outline-none">
+              <option value="الكل" ${f.delivery === 'الكل' ? 'selected' : ''}>حالة الصرفة</option>
+              <option value="delivered" ${f.delivery === 'delivered' ? 'selected' : ''}>تم الاستلام</option>
+              <option value="pending" ${f.delivery === 'pending' ? 'selected' : ''}>لم يستلم بعد</option>
+            </select>
+
+            <div class="flex gap-2">
+              <select onchange="updateFilter('sortBy', this.value)" class="flex-1 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold outline-none">
+                <option value="name" ${f.sortBy === 'name' ? 'selected' : ''}>ترتيب: الاسم</option>
+                <option value="familyCount" ${f.sortBy === 'familyCount' ? 'selected' : ''}>ترتيب: الأفراد</option>
+                <option value="governorate" ${f.sortBy === 'governorate' ? 'selected' : ''}>ترتيب: المحافظة</option>
+                <option value="delivery" ${f.sortBy === 'delivery' ? 'selected' : ''}>ترتيب: الاستلام</option>
+              </select>
+              ${hasActiveFilters ? `
+                <button onclick="resetFilters()" class="px-2.5 py-2 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-xs font-bold hover:bg-red-100 shrink-0" title="تصفير الفلاتر">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Row 3: Live Filtered Stats Strip -->
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold text-brand-700 dark:text-gold-400 flex items-center gap-1.5">
+              <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+              نتائج الفلترة: ${ft.count} طالب
+            </span>
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+              <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">دقيق أبيض: ${ft.whiteFlour.toFixed(2)} كيس</span>
+              <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">بر: ${ft.wheatFlour.toFixed(2)} كيس</span>
+              <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">أرز: ${formatNumber(ft.baseRice)} + ${formatNumber(ft.mubdiRice)} المبدع</span>
+              <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">زيت: ${ft.oilBottles} دبة</span>
+              <span class="px-2 py-1 rounded-lg bg-gold-100 dark:bg-gold-500/20 text-gold-600 dark:text-gold-400">نقود: ${formatNumber(ft.totalCash)} ريال</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateFilter(key, val) {
+      state.filters[key] = val;
+      render();
+    }
+
+    function resetFilters() {
+      state.filters.search = '';
+      state.filters.gov = 'الكل';
+      state.filters.size = 'الكل';
+      state.filters.grain = 'الكل';
+      state.filters.delivery = 'الكل';
+      state.filters.guardStatus = 'الكل';
+      state.filters.sortBy = 'name';
+      render();
+    }
+
+    // =========================================================
+    // 1. EXECUTIVE DASHBOARD VIEW
+    // =========================================================
+    function renderDashboard() {
+      const t = calculateTotals(state.students);
+      const todayISO = getTodayISO();
+      const todayGuard = state.guardSchedule.find(d => d.date === todayISO) || state.guardSchedule[0];
+
+      // SVG Circular Progress calculation
+      const radius = 26;
+      const circumference = 2 * Math.PI * radius;
+      const dashOffset = circumference - (t.deliveryPct / 100) * circumference;
+
+      // Governorate Distribution + Delivery Progress Bars
+      const govStatsHTML = GOVERNORATES.map(gov => {
+        const list = state.students.filter(s => s.governorate === gov);
+        const gt = calculateTotals(list);
+        const sharePct = t.count ? Math.round((gt.count / t.count) * 100) : 0;
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-extrabold text-slate-800 dark:text-white">${gov}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-slate-500 dark:text-slate-400 font-bold">${gt.count} طالب (${sharePct}%)</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">استلام ${gt.deliveryPct}%</span>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-l from-brand-700 to-emerald-500 rounded-full transition-all duration-500" style="width:${gt.deliveryPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Grain Preference Ratio
+      const whitePct = t.totalFlour > 0 ? Math.round((t.whiteFlour / t.totalFlour) * 100) : 50;
+      const wheatPct = 100 - whitePct;
+
+      const renderTodaySlots = (slots, type, dateISO) => {
+        if (!slots || !slots.length) return '<p class="text-xs text-slate-400">غير محدد</p>';
+        return slots.map((slot, idx) => {
+          const st = state.students.find(x => x.id === slot.studentId);
+          return `
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 cursor-pointer hover:border-brand-600/50 transition-all">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <input type="checkbox" ${slot.done ? 'checked' : ''} onchange="toggleGuardDone('${dateISO}', '${type}', ${idx})" class="w-4 h-4 accent-brand-700 rounded shrink-0" />
+                <div class="truncate">
+                  <p class="text-xs sm:text-sm font-bold truncate ${slot.done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-white'}">${st ? st.name : 'طالب محذوف'}</p>
+                  <p class="text-[11px] text-slate-500">${st ? st.governorate : ''}</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${slot.done ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${slot.done ? 'حاضر ✓' : 'مكلف'}</span>
+            </label>
+          `;
+        }).join('');
+      };
+
+      return `
+        <div class="space-y-6">
+          <!-- Top Executive KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <!-- Total Students -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
+              <div>
+                <p class="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400">إجمالي الطلاب</p>
+                <p class="text-2xl sm:text-3xl font-extrabold font-display text-brand-700 dark:text-white mt-1">${t.count}</p>
+                <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-1">جاهز للحراسة: ${t.guardEligible}</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <i data-lucide="users" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+              </div>
+            </div>
+
+            <!-- Allowance Completion Ring -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
+              <div>
+                <p class="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400">إنجاز الصرفة</p>
+                <p class="text-2xl sm:text-3xl font-extrabold font-display text-emerald-700 dark:text-emerald-400 mt-1">${t.deliveryPct}%</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-1">${t.deliveredCount} من ${t.count} طالب</p>
+              </div>
+              <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
+                <svg class="w-14 h-14 -rotate-90" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="${radius}" fill="none" stroke="currentColor" stroke-width="5" class="text-slate-200 dark:text-slate-800" />
+                  <circle cx="32" cy="32" r="${radius}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}" class="text-emerald-600 dark:text-emerald-400 transition-all duration-700" />
+                </svg>
+                <span class="absolute text-[10px] font-extrabold text-slate-700 dark:text-slate-200">${t.deliveryPct}%</span>
+              </div>
+            </div>
+
+            <!-- Total Cash -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
+              <div>
+                <p class="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400">المبلغ النقدي الشهري</p>
+                <p class="text-xl sm:text-2xl font-extrabold font-display text-slate-900 dark:text-gold-400 mt-1">${formatNumber(t.totalCash)}</p>
+                <p class="text-[11px] text-gold-600 dark:text-gold-400 font-bold mt-1">ريال (30,000 / طالب)</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-gold-50 dark:bg-gold-500/20 text-gold-600 dark:text-gold-400 flex items-center justify-center shrink-0">
+                <i data-lucide="banknote" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+              </div>
+            </div>
+
+            <!-- Total Grain Bags -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
+              <div>
+                <p class="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400">إجمالي الدقيق والبر</p>
+                <p class="text-2xl sm:text-3xl font-extrabold font-display text-brand-700 dark:text-white mt-1">${t.totalFlour.toFixed(2)}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold mt-1">للشراء: ${t.totalFlourCeil} كيس</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <i data-lucide="wheat" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailed Supply Inventory Banner -->
+          <div class="bg-gradient-to-l from-brand-900 via-brand-800 to-brand-900 rounded-2xl p-5 sm:p-6 text-white shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold font-display flex items-center gap-2">
+                  <i data-lucide="package" class="w-5 h-5 text-gold-400"></i>
+                  ملخص المخزون والمشتريات لشهر ${formatMonthArabic(state.selectedMonth)}
+                </h3>
+                <p class="text-xs text-emerald-200/90 mt-0.5">فصل دقيق بين الدقيق الأبيض والبر + الصرفة الإضافية المتساوية (أرز المبدع والزيت)</p>
+              </div>
+              <button onclick="switchTab('allowance')" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-slate-950 text-xs font-extrabold transition-all">
+                إدارة الصرفة
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                <p class="text-[11px] text-emerald-200">أكياس الدقيق الأبيض</p>
+                <p class="text-lg sm:text-xl font-extrabold mt-1">${t.whiteFlour.toFixed(2)} <span class="text-xs font-normal">كيس</span></p>
+                <p class="text-[10px] text-gold-400 mt-0.5">للشراء: ${t.whiteFlourCeil} كيس</p>
+              </div>
+              <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                <p class="text-[11px] text-emerald-200">أكياس البر</p>
+                <p class="text-lg sm:text-xl font-extrabold mt-1">${t.wheatFlour.toFixed(2)} <span class="text-xs font-normal">كيس</span></p>
+                <p class="text-[10px] text-gold-400 mt-0.5">للشراء: ${t.wheatFlourCeil} كيس</p>
+              </div>
+              <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                <p class="text-[11px] text-emerald-200">الأرز الأساسي</p>
+                <p class="text-lg sm:text-xl font-extrabold mt-1">${formatNumber(t.baseRice)} <span class="text-xs font-normal">كجم</span></p>
+                <p class="text-[10px] text-emerald-200 mt-0.5">كبيرة 10 | متوسطة 7 | صغيرة 5</p>
+              </div>
+              <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                <p class="text-[11px] text-emerald-200">أرز المبدع (إضافي)</p>
+                <p class="text-lg sm:text-xl font-extrabold mt-1">${formatNumber(t.mubdiRice)} <span class="text-xs font-normal">كجم</span></p>
+                <p class="text-[10px] text-emerald-200 mt-0.5">5 كجم × ${t.count} أسرة</p>
+              </div>
+              <div class="bg-white/10 border border-gold-400/40 rounded-xl p-3.5 col-span-2 sm:col-span-1">
+                <p class="text-[11px] text-gold-400 font-bold">دبات الزيت الصغيرة</p>
+                <p class="text-lg sm:text-xl font-extrabold mt-1">${formatNumber(t.oilBottles)} <span class="text-xs font-normal">دبة</span></p>
+                <p class="text-[10px] text-emerald-200 mt-0.5">دبة واحدة لكل أسرة</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts & Today's Guard Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Today's Guard Duty (3 Day + 3 Night) -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
+                    <i data-lucide="shield-alert" class="w-5 h-5 text-brand-700 dark:text-gold-400"></i>
+                    حراسة اليوم (3 نهار • 3 ليل)
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">${todayGuard ? formatArabicDate(todayGuard.date) : 'لا يوجد جدول حراسة مولد'}</p>
+                </div>
+                <button onclick="switchTab('guard')" class="text-xs font-bold text-brand-700 dark:text-gold-400 hover:underline">الجدول الكامل</button>
+              </div>
+
+              ${todayGuard ? `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="space-y-2">
+                    <div class="flex items-center gap-1.5 text-xs font-extrabold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30 px-3 py-1.5 rounded-lg border border-amber-200/60 dark:border-amber-800">
+                      <i data-lucide="sun" class="w-4 h-4"></i> وردية النهار (3 طلاب)
+                    </div>
+                    ${renderTodaySlots(todayGuard.dayShift, 'dayShift', todayGuard.date)}
+                  </div>
+                  <div class="space-y-2">
+                    <div class="flex items-center gap-1.5 text-xs font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/30 px-3 py-1.5 rounded-lg border border-indigo-200/60 dark:border-indigo-800">
+                      <i data-lucide="moon" class="w-4 h-4"></i> وردية الليل (3 طلاب)
+                    </div>
+                    ${renderTodaySlots(todayGuard.nightShift, 'nightShift', todayGuard.date)}
+                  </div>
+                </div>
+              ` : `
+                <div class="text-center py-8 bg-slate-50 dark:bg-slate-800 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
+                  <button onclick="switchTab('guard')" class="px-4 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold">توليد جدول الحراسة الآن</button>
+                </div>
+              `}
+
+              <!-- Family & Grain Analytics Bar -->
+              <div class="pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <p class="text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-2">توزيع فئات الأسر</p>
+                  <div class="flex items-center gap-2">
+                    <span class="flex-1 text-center py-2 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs font-extrabold">كبيرة: ${t.largeCount}</span>
+                    <span class="flex-1 text-center py-2 rounded-xl bg-sky-50 dark:bg-sky-900/30 text-sky-800 dark:text-sky-300 text-xs font-extrabold">متوسطة: ${t.mediumCount}</span>
+                    <span class="flex-1 text-center py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">صغيرة: ${t.smallCount}</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-2">
+                    <span>دقيق أبيض (${whitePct}%)</span>
+                    <span>بر (${wheatPct}%)</span>
+                  </div>
+                  <div class="w-full h-3.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden flex">
+                    <div class="h-full bg-brand-600 transition-all" style="width:${whitePct}%"></div>
+                    <div class="h-full bg-gold-500 transition-all" style="width:${wheatPct}%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Governorate Distribution & Progress -->
+            <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+              <h3 class="text-base font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
+                <i data-lucide="map" class="w-5 h-5 text-gold-500"></i>
+                توزيع المحافظات وتقدم الصرفة
+              </h3>
+              <div class="space-y-3">
+                ${govStatsHTML}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 2. STUDENTS VIEW (Desktop Table + Mobile Cards)
+    // =========================================================
+    function renderStudents() {
+      const filtered = getFilteredStudents();
+
+      const desktopRows = filtered.map((st, idx) => {
+        const ent = getStudentEntitlement(st);
+        const rec = getDeliveryRecord(state.selectedMonth, st.id);
+        return `
+          <tr class="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
+            <td class="py-3.5 px-4 text-xs font-bold text-slate-400">${idx + 1}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-sm text-slate-800 dark:text-white">${st.name}</div>
+              <div class="text-xs text-slate-400">${st.phone || 'بدون هاتف'}${st.notes ? ` • ${st.notes}` : ''}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${st.governorate}</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border ${ent.category.badge}">${ent.category.short} (${st.familyCount})</span>
+            </td>
+            <td class="py-3.5 px-4 text-xs">
+              <div class="font-bold text-slate-700 dark:text-slate-200">${ent.flourLabel} ${ent.grainType} + ${ent.riceKg} كجم أرز</div>
+              <div class="text-[11px] text-slate-400">+ 5 كجم المبدع + دبة زيت + ${formatNumber(ent.cash)} ريال</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${st.exemptGuard ? 'bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400' : 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'}">
+                ${st.exemptGuard ? 'معفى' : 'مؤهل'}
+              </span>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${rec.delivered ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">
+                ${rec.delivered ? 'استلم ✓' : 'قيد الانتظار'}
+              </span>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-1">
+                <button onclick="openStudentModal('${st.id}')" class="p-2 rounded-lg text-slate-500 hover:text-brand-700 hover:bg-brand-50 dark:hover:bg-slate-800" title="تعديل">
+                  <i data-lucide="edit-3" class="w-4 h-4"></i>
+                </button>
+                <button onclick="requestDeleteStudent('${st.id}')" class="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-slate-800" title="حذف">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const mobileCards = filtered.map(st => {
+        const ent = getStudentEntitlement(st);
+        const rec = getDeliveryRecord(state.selectedMonth, st.id);
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-extrabold text-sm text-slate-800 dark:text-white">${st.name}</h4>
+                <p class="text-xs text-slate-500 mt-0.5">${st.governorate} • ${st.phone || 'بدون هاتف'}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${ent.category.badge}">${ent.category.short} (${st.familyCount})</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs space-y-1">
+              <p class="font-bold text-slate-700 dark:text-slate-200">${ent.flourLabel} ${ent.grainType} + ${ent.riceKg} كجم أرز أساسي</p>
+              <p class="text-slate-500 dark:text-slate-400">+ 5 كجم أرز المبدع + دبة زيت + ${formatNumber(ent.cash)} ريال</p>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${st.exemptGuard ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-700'}">${st.exemptGuard ? 'معفى من الحراسة' : 'مؤهل للحراسة'}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${rec.delivered ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">${rec.delivered ? 'استلم ✓' : 'لم يستلم'}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="openStudentModal('${st.id}')" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                <button onclick="requestDeleteStudent('${st.id}')" class="p-2 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4">
+          ${renderAdvancedFilterBar(filtered)}
+
+          <!-- Desktop Table -->
+          <div class="hidden md:block bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-right border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-xs font-extrabold text-slate-600 dark:text-slate-300">
+                    <th class="py-3.5 px-4">#</th>
+                    <th class="py-3.5 px-4">اسم الطالب</th>
+                    <th class="py-3.5 px-4">المحافظة</th>
+                    <th class="py-3.5 px-4">الأسرة</th>
+                    <th class="py-3.5 px-4">الاستحقاق الشهري</th>
+                    <th class="py-3.5 px-4">الحراسة</th>
+                    <th class="py-3.5 px-4">الصرفة</th>
+                    <th class="py-3.5 px-4">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${desktopRows || `<tr><td colspan="8" class="py-12 text-center text-sm text-slate-400">لا توجد نتائج مطابقة للفلاتر الحالية</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Mobile Cards -->
+          <div class="md:hidden space-y-3">
+            ${mobileCards || `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-sm text-slate-400">لا توجد نتائج مطابقة</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 3. GUARD DUTY VIEW (3 DAY + 3 NIGHT)
+    // =========================================================
+    function renderGuard() {
+      const f = state.filters;
+
+      const scheduleCards = state.guardSchedule.map(day => {
+        const renderSlots = (slots, type) => slots.map((slot, idx) => {
+          const st = state.students.find(x => x.id === slot.studentId);
+          return `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700">
+              <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                <input type="checkbox" ${slot.done ? 'checked' : ''} onchange="toggleGuardDone('${day.date}', '${type}', ${idx})" class="w-4 h-4 accent-brand-700 rounded shrink-0" />
+                <div class="truncate">
+                  <p class="text-xs sm:text-sm font-bold truncate ${slot.done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-white'}">${st ? st.name : 'غير محدد'}</p>
+                  <p class="text-[11px] text-slate-500">${st ? st.governorate : ''}</p>
+                </div>
+              </label>
+              <button onclick="openSwapModal('${day.date}', '${type}', ${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-700 hover:bg-brand-50 dark:hover:bg-slate-700 transition-colors" title="تبديل الطالب">
+                <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span class="font-extrabold text-sm text-brand-700 dark:text-gold-400">${formatArabicDate(day.date)}</span>
+              <span class="text-xs font-bold text-slate-500">${day.date}</span>
+            </div>
+            <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <div class="text-xs font-extrabold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30 px-3 py-1.5 rounded-lg border border-amber-200/60 dark:border-amber-800 flex items-center gap-1.5">
+                  <i data-lucide="sun" class="w-3.5 h-3.5"></i> وردية النهار (3 طلاب)
+                </div>
+                ${renderSlots(day.dayShift, 'dayShift')}
+              </div>
+              <div class="space-y-2">
+                <div class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/30 px-3 py-1.5 rounded-lg border border-indigo-200/60 dark:border-indigo-800 flex items-center gap-1.5">
+                  <i data-lucide="moon" class="w-3.5 h-3.5"></i> وردية الليل (3 طلاب)
+                </div>
+                ${renderSlots(day.nightShift, 'nightShift')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-5">
+          <!-- Controls -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5">تاريخ البداية</label>
+                <input type="date" id="guard-start-input" value="${f.guardStart}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5">عدد الأيام</label>
+                <select id="guard-days-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                  <option value="7" ${f.guardDays == 7 ? 'selected' : ''}>7 أيام (أسبوع)</option>
+                  <option value="14" ${f.guardDays == 14 ? 'selected' : ''}>14 يوماً (أسبوعان)</option>
+                  <option value="30" ${f.guardDays == 30 ? 'selected' : ''}>30 يوماً (شهر)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5">نطاق المحافظة</label>
+                <select id="guard-gov-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                  <option value="الكل" ${f.guardGov === 'الكل' ? 'selected' : ''}>جميع المحافظات</option>
+                  ${GOVERNORATES.map(g => `<option value="${g}" ${f.guardGov === g ? 'selected' : ''}>${g}</option>`).join('')}
+                </select>
+              </div>
+              <button onclick="handleGenerateGuard()" class="w-full py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                توليد الجدول تلقائياً
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <button onclick="copyGuardWhatsApp()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2">
+                <i data-lucide="copy" class="w-4 h-4"></i> نسخ لواتساب
+              </button>
+              <button onclick="printGuardSchedule()" class="px-4 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-2">
+                <i data-lucide="printer" class="w-4 h-4"></i> طباعة كشف رسمي
+              </button>
+            </div>
+          </div>
+
+          <!-- Schedule Days -->
+          <div class="space-y-4">
+            ${scheduleCards || '<div class="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center text-slate-400">اضغط على "توليد الجدول تلقائياً" لترتيب الحراسة</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleGenerateGuard() {
+      const start = document.getElementById('guard-start-input').value || getTodayISO();
+      const days = parseInt(document.getElementById('guard-days-input').value, 10) || 7;
+      const gov = document.getElementById('guard-gov-input').value || 'الكل';
+      state.filters.guardStart = start;
+      state.filters.guardDays = days;
+      state.filters.guardGov = gov;
+      generateGuardScheduleInternal(start, days, gov, true);
+    }
+
+    function generateGuardScheduleInternal(startDateISO, daysCount, govFilter, notify = true) {
+      const eligible = state.students.filter(s => !s.exemptGuard && (govFilter === 'الكل' || s.governorate === govFilter));
+      if (!eligible.length) {
+        if (notify) showToast('لا يوجد طلاب مؤهلون للحراسة في هذا النطاق', 'error');
+        return;
+      }
+      const schedule = [];
+      let ptr = 0;
+      const start = new Date(startDateISO + 'T00:00:00');
+      for (let d = 0; d < daysCount; d++) {
+        const cur = new Date(start);
+        cur.setDate(start.getDate() + d);
+        const dateISO = cur.toISOString().split('T')[0];
+        const dayShift = [], nightShift = [];
+        for (let i = 0; i < 3; i++) { dayShift.push({ studentId: eligible[ptr % eligible.length].id, done: false }); ptr++; }
+        for (let i = 0; i < 3; i++) { nightShift.push({ studentId: eligible[ptr % eligible.length].id, done: false }); ptr++; }
+        schedule.push({ date: dateISO, dayShift, nightShift });
+      }
+      state.guardSchedule = schedule;
+      saveState();
+      if (notify) {
+        showToast(`تم توليد جدول الحراسة لـ ${daysCount} يوماً بنجاح`);
+        render();
+      }
+    }
+
+    function toggleGuardDone(dateISO, type, idx) {
+      const day = state.guardSchedule.find(d => d.date === dateISO);
+      if (day && day[type] && day[type][idx]) {
+        day[type][idx].done = !day[type][idx].done;
+        saveState();
+        render();
+      }
+    }
+
+    function openSwapModal(dateISO, shiftType, idx) {
+      swapContext = { dateISO, shiftType, idx };
+      const day = state.guardSchedule.find(d => d.date === dateISO);
+      const currentId = day[shiftType][idx].studentId;
+      document.getElementById('swap-info').textContent = `${formatArabicDate(dateISO)} — ${shiftType === 'dayShift' ? 'وردية النهار' : 'وردية الليل'}`;
+      document.getElementById('swap-select').innerHTML = state.students.filter(s => !s.exemptGuard).map(s =>
+        `<option value="${s.id}" ${s.id === currentId ? 'selected' : ''}>${s.name} (${s.governorate})</option>`
+      ).join('');
+      const modal = document.getElementById('swap-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSwapModal() {
+      const modal = document.getElementById('swap-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      swapContext = null;
+    }
+
+    function confirmSwapStudent() {
+      if (!swapContext) return;
+      const newId = document.getElementById('swap-select').value;
+      const day = state.guardSchedule.find(d => d.date === swapContext.dateISO);
+      if (day && day[swapContext.shiftType][swapContext.idx]) {
+        day[swapContext.shiftType][swapContext.idx].studentId = newId;
+        saveState();
+        showToast('تم تبديل الطالب بنجاح');
+        closeSwapModal();
+        render();
+      }
+    }
+
+    function copyGuardWhatsApp() {
+      if (!state.guardSchedule.length) return showToast('لا يوجد جدول لنسخه', 'error');
+      let text = `🛡️ *جدول الحراسة الرسمي (3 نهار • 3 ليل)*\n────────────────────\n`;
+      state.guardSchedule.forEach(day => {
+        text += `\n📅 *${formatArabicDate(day.date)}*\n☀️ *وردية النهار:*\n`;
+        day.dayShift.forEach((s, i) => {
+          const st = state.students.find(x => x.id === s.studentId);
+          text += `  ${i + 1}. ${st ? st.name : '-'} (${st ? st.governorate : ''})\n`;
+        });
+        text += `🌙 *وردية الليل:*\n`;
+        day.nightShift.forEach((s, i) => {
+          const st = state.students.find(x => x.id === s.studentId);
+          text += `  ${i + 1}. ${st ? st.name : '-'} (${st ? st.governorate : ''})\n`;
+        });
+      });
+      copyTextToClipboard(text, 'تم نسخ جدول الحراسة جاهزاً لواتساب');
+    }
+
+    function printGuardSchedule() {
+      if (!state.guardSchedule.length) return showToast('لا يوجد جدول للطباعة', 'error');
+      const rows = state.guardSchedule.map(day => {
+        const dNames = day.dayShift.map((s, i) => { const st = state.students.find(x => x.id === s.studentId); return `${i + 1}. ${st ? st.name : '-'} (${st ? st.governorate : ''})`; }).join('<br>');
+        const nNames = day.nightShift.map((s, i) => { const st = state.students.find(x => x.id === s.studentId); return `${i + 1}. ${st ? st.name : '-'} (${st ? st.governorate : ''})`; }).join('<br>');
+        return `<tr><td><strong>${formatArabicDate(day.date)}</strong><br><small>${day.date}</small></td><td>${dNames}</td><td>${nNames}</td><td style="width:110px;"></td></tr>`;
+      }).join('');
+      document.getElementById('print-area').innerHTML = `
+        <div style="text-align:center; margin-bottom:16px; border-bottom:2px solid #0F5132; padding-bottom:10px;">
+          <h2 style="font-size:19px; font-weight:800; margin:0;">كشف جدول الحراسة الرسمي (3 نهار • 3 ليل)</h2>
+          <p style="font-size:12px; margin:4px 0 0;">إدارة شؤون الطلاب — شبوة • عدن • لحج • أبين • الضالع</p>
+        </div>
+        <table><thead><tr><th>اليوم والتاريخ</th><th>وردية النهار (3 طلاب)</th><th>وردية الليل (3 طلاب)</th><th>توقيع المشرف</th></tr></thead><tbody>${rows}</tbody></table>
+      `;
+      window.print();
+    }
+
+    // =========================================================
+    // 4. MONTHLY ALLOWANCE VIEW (Desktop Table + Mobile Cards)
+    // =========================================================
+    function renderAllowance() {
+      const filtered = getFilteredStudents();
+
+      const desktopRows = filtered.map((st, idx) => {
+        const ent = getStudentEntitlement(st);
+        const rec = getDeliveryRecord(state.selectedMonth, st.id);
+        return `
+          <tr class="border-b border-slate-100 dark:border-slate-800 transition-colors ${rec.delivered ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'}">
+            <td class="py-3 px-4 text-xs font-bold text-slate-400">${idx + 1}</td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-sm text-slate-800 dark:text-white">${st.name}</div>
+              <div class="text-xs text-slate-500">${st.governorate} • ${ent.category.short} (${st.familyCount} أفراد)</div>
+            </td>
+            <td class="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-200">${ent.flourLabel} ${ent.grainType}</td>
+            <td class="py-3 px-4 text-xs">
+              <span class="font-bold text-slate-700 dark:text-slate-200">${ent.riceKg} كجم أساسي</span>
+              <span class="block text-[11px] text-amber-700 dark:text-amber-400">+ 5 كجم المبدع + دبة زيت</span>
+            </td>
+            <td class="py-3 px-4 text-xs font-extrabold text-brand-700 dark:text-gold-400">${formatNumber(ent.cash)} ريال</td>
+            <td class="py-3 px-4">
+              <button onclick="toggleStudentDelivery('${st.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${rec.delivered ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 hover:bg-brand-700 hover:text-white text-slate-700 dark:text-slate-300'}">
+                <i data-lucide="${rec.delivered ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+                <span>${rec.delivered ? 'تم التسليم' : 'تأكيد التسليم'}</span>
+              </button>
+              ${rec.delivered && rec.deliveredAt ? `<div class="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1">${rec.deliveredAt}</div>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const mobileCards = filtered.map(st => {
+        const ent = getStudentEntitlement(st);
+        const rec = getDeliveryRecord(state.selectedMonth, st.id);
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${rec.delivered ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/20 dark:bg-emerald-950/20' : 'border-slate-200/80 dark:border-slate-800'} shadow-xs space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-extrabold text-sm text-slate-800 dark:text-white">${st.name}</h4>
+                <p class="text-xs text-slate-500">${st.governorate} • ${ent.category.short} (${st.familyCount} أفراد)</p>
+              </div>
+              <span class="text-xs font-extrabold text-brand-700 dark:text-gold-400">${formatNumber(ent.cash)} ريال</span>
+            </div>
+            <div class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-xl">
+              <strong>${ent.flourLabel} ${ent.grainType}</strong> • ${ent.riceKg} كجم أرز • + 5 كجم المبدع + دبة زيت
+            </div>
+            <button onclick="toggleStudentDelivery('${st.id}')" class="w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all ${rec.delivered ? 'bg-emerald-600 text-white' : 'bg-brand-700 text-white'}">
+              <i data-lucide="${rec.delivered ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+              <span>${rec.delivered ? `تم التسليم (${rec.deliveredAt || ''})` : 'تأكيد تسليم الصرفة'}</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4">
+          <!-- Month Selector & Bulk Actions -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <label class="text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200">شهر الصرفة:</label>
+              <input type="month" value="${state.selectedMonth}" onchange="changeSelectedMonth(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm font-bold text-brand-700 dark:text-gold-400 outline-none" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="bulkDeliverFiltered()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="check-check" class="w-4 h-4"></i> تسليم المفلترين
+              </button>
+              <button onclick="requestResetMonth()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> تصفير الشهر
+              </button>
+              <button onclick="printAllowanceSheet()" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-4 h-4"></i> طباعة كشف التوقيع
+              </button>
+            </div>
+          </div>
+
+          ${renderAdvancedFilterBar(filtered)}
+
+          <!-- Desktop Table -->
+          <div class="hidden md:block bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-right border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-xs font-extrabold text-slate-600 dark:text-slate-300">
+                    <th class="py-3.5 px-4">#</th>
+                    <th class="py-3.5 px-4">الطالب والمحافظة</th>
+                    <th class="py-3.5 px-4">الدقيق / البر</th>
+                    <th class="py-3.5 px-4">الأرز والزيت</th>
+                    <th class="py-3.5 px-4">النقود</th>
+                    <th class="py-3.5 px-4">حالة التسليم</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${desktopRows || `<tr><td colspan="6" class="py-10 text-center text-sm text-slate-400">لا توجد نتائج مطابقة</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Mobile Cards -->
+          <div class="md:hidden space-y-3">
+            ${mobileCards || `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-sm text-slate-400">لا توجد نتائج مطابقة</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function changeSelectedMonth(val) {
+      if (val) {
+        state.selectedMonth = val;
+        render();
+      }
+    }
+
+    function toggleStudentDelivery(studentId) {
+      const rec = getDeliveryRecord(state.selectedMonth, studentId);
+      rec.delivered = !rec.delivered;
+      rec.deliveredAt = rec.delivered ? new Date().toLocaleString('ar-YE', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : null;
+      saveState();
+      render();
+    }
+
+    function bulkDeliverFiltered() {
+      const list = getFilteredStudents();
+      if (!list.length) return;
+      const now = new Date().toLocaleString('ar-YE', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      list.forEach(st => {
+        const rec = getDeliveryRecord(state.selectedMonth, st.id);
+        rec.delivered = true;
+        if (!rec.deliveredAt) rec.deliveredAt = now;
+      });
+      saveState();
+      showToast(`تم تأكيد تسليم الصرفة لـ ${list.length} طالب`);
+      render();
+    }
+
+    function requestResetMonth() {
+      openConfirmModal(
+        'تصفير صرفة الشهر',
+        `هل تريد تصفير حالة التسليم لجميع الطلاب في شهر ${formatMonthArabic(state.selectedMonth)}؟`,
+        () => {
+          state.deliveries[state.selectedMonth] = {};
+          saveState();
+          showToast('تم تصفير سجلات التسليم للشهر الحالي', 'info');
+          render();
+        }
+      );
+    }
+
+    function printAllowanceSheet() {
+      const list = getFilteredStudents();
+      const t = calculateTotals(list);
+      const rows = list.map((st, i) => {
+        const ent = getStudentEntitlement(st);
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${st.name}</strong></td>
+            <td>${st.governorate}</td>
+            <td>${ent.category.short} (${st.familyCount})</td>
+            <td>${ent.flourLabel} ${ent.grainType}</td>
+            <td>${ent.riceKg} كجم</td>
+            <td>5 كجم + 1 زيت</td>
+            <td>${formatNumber(ent.cash)} ريال</td>
+            <td style="width:100px;"></td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('print-area').innerHTML = `
+        <div style="text-align:center; margin-bottom:14px; border-bottom:2px solid #0F5132; padding-bottom:10px;">
+          <h2 style="font-size:18px; font-weight:800; margin:0;">كشف استلام وتوقيع الصرفة الشهرية — ${formatMonthArabic(state.selectedMonth)}</h2>
+          <p style="font-size:12px; margin:4px 0 0;">إدارة شؤون الطلاب | عدد الطلاب: ${list.length} | دقيق أبيض: ${t.whiteFlour.toFixed(2)} كيس | بر: ${t.wheatFlour.toFixed(2)} كيس</p>
+        </div>
+        <table>
+          <thead><tr><th>م</th><th>اسم الطالب</th><th>المحافظة</th><th>الأسرة</th><th>الدقيق/البر</th><th>أرز أساسي</th><th>المبدع + زيت</th><th>النقود</th><th>التوقيع</th></tr></thead>
+          <tbody>
+            ${rows}
+            <tr style="font-weight:bold; background:#f1f5f9;">
+              <td colspan="4">الإجمالي</td>
+              <td>${t.totalFlour.toFixed(2)} كيس (${t.totalFlourCeil})</td>
+              <td>${formatNumber(t.baseRice)} كجم</td>
+              <td>${formatNumber(t.mubdiRice)} كجم + ${t.oilBottles} دبة</td>
+              <td>${formatNumber(t.totalCash)} ريال</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+      window.print();
+    }
+
+    // =========================================================
+    // 5. REPORTS, BACKUP & SETTINGS SHORTCUT
+    // =========================================================
+    function renderReports() {
+      const govRows = GOVERNORATES.map(gov => {
+        const t = calculateTotals(state.students.filter(s => s.governorate === gov));
+        return `
+          <tr class="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-3.5 px-4 font-extrabold text-brand-700 dark:text-gold-400">${gov}</td>
+            <td class="py-3.5 px-4 font-bold">${t.count}</td>
+            <td class="py-3.5 px-4 text-xs">${t.whiteFlour.toFixed(2)} كيس</td>
+            <td class="py-3.5 px-4 text-xs">${t.wheatFlour.toFixed(2)} كيس</td>
+            <td class="py-3.5 px-4 font-bold">${formatNumber(t.baseRice)} + ${formatNumber(t.mubdiRice)}</td>
+            <td class="py-3.5 px-4 font-bold">${t.oilBottles} دبة</td>
+            <td class="py-3.5 px-4 font-extrabold text-emerald-700 dark:text-emerald-400">${formatNumber(t.totalCash)} ريال</td>
+          </tr>
+        `;
+      }).join('');
+
+      const grand = calculateTotals(state.students);
+
+      return `
+        <div class="space-y-6">
+          <!-- Action Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center"><i data-lucide="file-spreadsheet" class="w-5 h-5"></i></div>
+              <h3 class="font-extrabold text-sm">تصدير Excel (CSV)</h3>
+              <p class="text-xs text-slate-500">كشف شامل للطلاب والصرفة بترميز عربي UTF-8.</p>
+              <button onclick="exportCSV()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">تحميل ملف Excel</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-emerald-400 flex items-center justify-center"><i data-lucide="share-2" class="w-5 h-5"></i></div>
+              <h3 class="font-extrabold text-sm">ملخص واتساب</h3>
+              <p class="text-xs text-slate-500">نسخ التقرير المالي والغذائي لجميع المحافظات.</p>
+              <button onclick="copyMonthlyReportWhatsApp()" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">نسخ التقرير</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-gold-50 dark:bg-gold-500/20 text-gold-600 dark:text-gold-400 flex items-center justify-center"><i data-lucide="database-backup" class="w-5 h-5"></i></div>
+              <h3 class="font-extrabold text-sm">نسخة احتياطية (JSON)</h3>
+              <p class="text-xs text-slate-500">حفظ أو استعادة كامل بيانات النظام بأمان.</p>
+              <div class="flex gap-2">
+                <button onclick="exportJSON()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">حفظ</button>
+                <label class="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-center cursor-pointer">
+                  استعادة<input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center"><i data-lucide="settings" class="w-5 h-5"></i></div>
+              <h3 class="font-extrabold text-sm">إعدادات الصرفة</h3>
+              <p class="text-xs text-slate-500">تعديل مقادير الأكياس والأرز والنقود وإدارة البيانات.</p>
+              <button onclick="switchTab('settings')" class="w-full py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white text-xs font-bold">فتح الإعدادات</button>
+            </div>
+          </div>
+
+          <!-- Governorate Summary Table -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <h3 class="font-extrabold text-sm sm:text-base">التقرير التجميعي حسب المحافظة (${formatMonthArabic(state.selectedMonth)})</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-xs font-extrabold text-slate-600 dark:text-slate-300">
+                    <th class="py-3.5 px-4">المحافظة</th>
+                    <th class="py-3.5 px-4">الطلاب</th>
+                    <th class="py-3.5 px-4">دقيق أبيض</th>
+                    <th class="py-3.5 px-4">بر</th>
+                    <th class="py-3.5 px-4">الأرز (أساسي + المبدع)</th>
+                    <th class="py-3.5 px-4">دبات الزيت</th>
+                    <th class="py-3.5 px-4">النقود</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${govRows}
+                  <tr class="bg-brand-50/70 dark:bg-brand-900/30 font-extrabold text-brand-800 dark:text-gold-400">
+                    <td class="py-4 px-4">الإجمالي العام</td>
+                    <td class="py-4 px-4">${grand.count}</td>
+                    <td class="py-4 px-4">${grand.whiteFlour.toFixed(2)} (${grand.whiteFlourCeil})</td>
+                    <td class="py-4 px-4">${grand.wheatFlour.toFixed(2)} (${grand.wheatFlourCeil})</td>
+                    <td class="py-4 px-4">${formatNumber(grand.baseRice)} + ${formatNumber(grand.mubdiRice)} كجم</td>
+                    <td class="py-4 px-4">${grand.oilBottles} دبة</td>
+                    <td class="py-4 px-4">${formatNumber(grand.totalCash)} ريال</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportCSV() {
+      const headers = ['الاسم', 'المحافظة', 'عدد الأفراد', 'الأسرة', 'نوع الحبوب', 'الدقيق/البر (كيس)', 'أرز أساسي (كجم)', 'أرز المبدع (كجم)', 'دبة زيت', 'النقود', 'حالة الاستلام', 'الهاتف'];
+      const lines = [headers.join(',')];
+      state.students.forEach(st => {
+        const ent = getStudentEntitlement(st);
+        const rec = getDeliveryRecord(state.selectedMonth, st.id);
+        lines.push([`"${st.name}"`, `"${st.governorate}"`, st.familyCount, `"${ent.category.short}"`, `"${ent.grainType}"`, ent.flourBags.toFixed(2), ent.riceKg, ent.mubdiRiceKg, ent.oilBottles, ent.cash, `"${rec.delivered ? 'تم الاستلام' : 'لم يستلم'}"`, `"${st.phone || ''}"`].join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `كشف_شؤون_الطلاب_${state.selectedMonth}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف Excel بنجاح');
+    }
+
+    function copyMonthlyReportWhatsApp() {
+      const t = calculateTotals(state.students);
+      let text = `📊 *ملخص الصرفة الشهرية — ${formatMonthArabic(state.selectedMonth)}*\n────────────────────\n`;
+      text += `👥 إجمالي الطلاب: *${t.count} طالب* (تم تسليم ${t.deliveredCount})\n`;
+      text += `🌾 الدقيق الأبيض: *${t.whiteFlour.toFixed(2)} كيس* (للشراء: ${t.whiteFlourCeil})\n`;
+      text += `🌾 البر: *${t.wheatFlour.toFixed(2)} كيس* (للشراء: ${t.wheatFlourCeil})\n`;
+      text += `🍚 الأرز الأساسي: *${formatNumber(t.baseRice)} كجم*\n`;
+      text += `🍚 أرز المبدع (إضافي): *${formatNumber(t.mubdiRice)} كجم*\n`;
+      text += `🛢️ دبات الزيت الصغيرة: *${t.oilBottles} دبة*\n`;
+      text += `💵 إجمالي النقود: *${formatNumber(t.totalCash)} ريال*\n`;
+      copyTextToClipboard(text, 'تم نسخ التقرير المالي والغذائي لواتساب');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ students: state.students, settings: state.settings, guardSchedule: state.guardSchedule, deliveries: state.deliveries }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `نسخة_احتياطية_شؤون_الطلاب_${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم حفظ النسخة الاحتياطية بنجاح');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed.students)) {
+            state.students = parsed.students;
+            state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+            state.guardSchedule = parsed.guardSchedule || [];
+            state.deliveries = parsed.deliveries || {};
+            saveState();
+            showToast('تمت استعادة النسخة الاحتياطية بنجاح');
+            render();
+          } else showToast('ملف غير صالح', 'error');
+        } catch { showToast('خطأ في قراءة الملف', 'error'); }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================
+    // 6. SETTINGS VIEW
+    // =========================================================
+    function renderSettings() {
+      const s = state.settings;
+      return `
+        <div class="max-w-3xl space-y-6">
+          <form onsubmit="saveSettingsForm(event)" class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+              <div>
+                <h3 class="text-base font-extrabold">لوائح ومقادير الصرفة الشهرية</h3>
+                <p class="text-xs text-slate-500">تعديل الحصص الأساسية والإضافية في حال تغيرت المخصصات</p>
+              </div>
+              <button type="button" onclick="resetDefaultSettings()" class="text-xs font-bold text-brand-700 dark:text-gold-400 hover:underline">استعادة الافتراضي</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-200/60 dark:border-amber-800 space-y-3">
+                <h4 class="text-xs font-extrabold text-amber-800 dark:text-amber-300">الأسرة الكبيرة (7+)</h4>
+                <input type="number" step="0.01" id="set-lf" value="${s.largeFlour}" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" placeholder="الدقيق" />
+                <input type="number" id="set-lr" value="${s.largeRice}" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" placeholder="الأرز" />
+                <input type="number" id="set-lc" value="${s.largeCash}" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" placeholder="النقود" />
+              </div>
+
+              <div class="p-4 rounded-xl bg-sky-50/70 dark:bg-sky-900/20 border border-sky-200/60 dark:border-sky-800 space-y-3">
+                <h4 class="text-xs font-extrabold text-sky-800 dark:text-sky-300">الأسرة المتوسطة (5-6)</h4>
+                <input type="number" step="0.01" id="set-mf" value="${Number(s.mediumFlour).toFixed(2)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                <input type="number" id="set-mr" value="${s.mediumRice}" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                <input type="number" id="set-mc" value="${s.mediumCash}" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              </div>
+
+              <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200/60 dark:border-emerald-800 space-y-3">
+                <h4 class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">الأسرة الصغيرة (2-4)</h4>
+                <input type="number" step="0.01" id="set-sf" value="${s.smallFlour}" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                <input type="number" id="set-sr" value="${s.smallRice}" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                <input type="number" id="set-sc" value="${s.smallCash}" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div>
+                <label class="block text-xs font-bold mb-1">أرز المبدع الإضافي (كجم للجميع)</label>
+                <input type="number" id="set-mubdi" value="${s.extraMubdiRice}" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">دبة الزيت الصغيرة (عدد للجميع)</label>
+                <input type="number" id="set-oil" value="${s.extraOilBottles}" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold">حفظ التعديلات</button>
+            </div>
+          </form>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-red-200 dark:border-red-900/50 space-y-3">
+            <h3 class="text-sm font-extrabold text-red-600">إدارة بيانات النظام</h3>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="requestResetDemo()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">استعادة البيانات التجريبية (15 طالب)</button>
+              <button onclick="requestClearAll()" class="px-4 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold">مسح جميع البيانات والبدء من الصفر</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveSettingsForm(e) {
+      e.preventDefault();
+      state.settings = {
+        largeFlour: parseFloat(document.getElementById('set-lf').value) || 0.5,
+        largeRice: parseFloat(document.getElementById('set-lr').value) || 10,
+        largeCash: parseFloat(document.getElementById('set-lc').value) || 30000,
+        mediumFlour: parseFloat(document.getElementById('set-mf').value) || (1 / 3),
+        mediumRice: parseFloat(document.getElementById('set-mr').value) || 7,
+        mediumCash: parseFloat(document.getElementById('set-mc').value) || 30000,
+        smallFlour: parseFloat(document.getElementById('set-sf').value) || 0.25,
+        smallRice: parseFloat(document.getElementById('set-sr').value) || 5,
+        smallCash: parseFloat(document.getElementById('set-sc').value) || 30000,
+        extraMubdiRice: parseFloat(document.getElementById('set-mubdi').value) || 5,
+        extraOilBottles: parseFloat(document.getElementById('set-oil').value) || 1
+      };
+      saveState();
+      showToast('تم حفظ إعدادات الصرفة بنجاح');
+      render();
+    }
+
+    function resetDefaultSettings() {
+      state.settings = { ...DEFAULT_SETTINGS };
+      saveState();
+      showToast('تمت استعادة القيم الافتراضية');
+      render();
+    }
+
+    // =========================================================
+    // STUDENT CRUD & MODALS
+    // =========================================================
+    function openStudentModal(id = null) {
+      const modal = document.getElementById('student-modal');
+      const titleSpan = document.getElementById('student-modal-title').querySelector('span');
+      document.getElementById('student-form').reset();
+      document.getElementById('st-id').value = '';
+
+      if (id) {
+        const st = state.students.find(s => s.id === id);
+        if (st) {
+          titleSpan.textContent = 'تعديل بيانات الطالب';
+          document.getElementById('st-id').value = st.id;
+          document.getElementById('st-name').value = st.name;
+          document.getElementById('st-gov').value = st.governorate;
+          document.getElementById('st-family').value = st.familyCount;
+          document.getElementById('st-grain').value = st.grainType || 'دقيق أبيض';
+          document.getElementById('st-phone').value = st.phone || '';
+          document.getElementById('st-notes').value = st.notes || '';
+          document.getElementById('st-exempt').checked = !!st.exemptGuard;
+        }
+      } else {
+        titleSpan.textContent = 'إضافة طالب جديد';
+        document.getElementById('st-family').value = 4;
+      }
+      updateFamilyPreview();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStudentModal() {
+      const modal = document.getElementById('student-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateFamilyPreview() {
+      const count = parseInt(document.getElementById('st-family').value, 10) || 1;
+      const ent = getStudentEntitlement({ familyCount: count, grainType: document.getElementById('st-grain').value });
+      document.getElementById('st-family-preview').textContent =
+        `التصنيف: ${ent.category.label} ← ${ent.flourLabel} + ${ent.riceKg} كجم أرز + 5 كجم المبدع + دبة زيت + ${formatNumber(ent.cash)} ريال`;
+    }
+
+    function saveStudent(e) {
+      e.preventDefault();
+      const id = document.getElementById('st-id').value;
+      const data = {
+        id: id || 'st-' + Date.now(),
+        name: document.getElementById('st-name').value.trim(),
+        governorate: document.getElementById('st-gov').value,
+        familyCount: Math.max(1, parseInt(document.getElementById('st-family').value, 10) || 1),
+        grainType: document.getElementById('st-grain').value,
+        phone: document.getElementById('st-phone').value.trim(),
+        notes: document.getElementById('st-notes').value.trim(),
+        exemptGuard: document.getElementById('st-exempt').checked
+      };
+
+      if (id) {
+        const idx = state.students.findIndex(s => s.id === id);
+        if (idx !== -1) state.students[idx] = data;
+        showToast('تم تحديث بيانات الطالب بنجاح');
+      } else {
+        state.students.unshift(data);
+        showToast('تمت إضافة الطالب بنجاح');
+      }
+      saveState();
+      closeStudentModal();
+      render();
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    });
+
+    function requestDeleteStudent(id) {
+      const st = state.students.find(s => s.id === id);
+      openConfirmModal('حذف الطالب', `هل أنت متأكد من حذف "${st ? st.name : ''}" نهائياً؟`, () => {
+        state.students = state.students.filter(s => s.id !== id);
+        saveState();
+        showToast('تم حذف الطالب من السجل');
+        render();
+      });
+    }
+
+    function requestResetDemo() {
+      openConfirmModal('استعادة البيانات التجريبية', 'سيتم استعادة 15 طالباً تجريبياً موزعين على المحافظات الخمس.', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        loadState();
+        showToast('تمت استعادة البيانات التجريبية');
+        render();
+      });
+    }
+
+    function requestClearAll() {
+      openConfirmModal('مسح جميع البيانات', 'تحذير: سيتم مسح جميع الطلاب وجداول الحراسة وسجلات الصرفة نهائياً.', () => {
+        state.students = [];
+        state.guardSchedule = [];
+        state.deliveries = {};
+        saveState();
+        showToast('تم مسح جميع البيانات', 'info');
+        render();
+      });
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadState();
+      render();
+    });
+  </script>
+</body>
+</html>
